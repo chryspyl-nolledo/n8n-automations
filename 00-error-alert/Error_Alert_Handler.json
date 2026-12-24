@@ -1,0 +1,76 @@
+{
+  "id": "ErrAlertHandler1",
+  "name": "Error Alert Handler",
+  "nodes": [
+    {
+      "id": "err-trig-1",
+      "name": "Error Trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        120
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "err-tg-1",
+      "name": "Telegram Alert",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        280,
+        0
+      ],
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "chatId": "YOUR_TELEGRAM_CHAT_ID",
+        "text": "=🚨 n8n Workflow Failed\nWorkflow: {{ $json.workflow.name }}\nFailed Node: {{ $json.execution.lastNodeExecuted }}\nError: {{ $json.execution.error.message }}\nTime: {{ $now.setZone('Asia/Manila').toFormat('yyyy-MM-dd HH:mm:ss') }}\nExecution: {{ $json.execution.url }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      }
+    },
+    {
+      "id": "err-gm-1",
+      "name": "Gmail Backup Alert",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        280,
+        240
+      ],
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "sendTo": "ops-demo@example.com",
+        "subject": "=🚨 n8n failed: {{ $json.workflow.name }}",
+        "emailType": "text",
+        "message": "=🚨 n8n Workflow Failed\nWorkflow: {{ $json.workflow.name }}\nFailed Node: {{ $json.execution.lastNodeExecuted }}\nError: {{ $json.execution.error.message }}\nTime: {{ $now.setZone('Asia/Manila').toFormat('yyyy-MM-dd HH:mm:ss') }}\nExecution: {{ $json.execution.url }}",
+        "options": {
+          "appendAttribution": false
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Telegram Alert",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Gmail Backup Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
